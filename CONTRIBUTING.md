@@ -13,24 +13,35 @@ pnpm electron:dev     # the app, with hot reload — what you want while develop
 
 Other useful commands:
 
-| Command           | What it does                                                     |
-| ----------------- | ---------------------------------------------------------------- |
-| `pnpm dev`        | Plain browser version on `:4324` — fastest loop for UI work      |
-| `pnpm typecheck`  | TypeScript, no emit                                              |
-| `pnpm lint`       | ESLint                                                           |
-| `pnpm test`       | Vitest, once                                                     |
-| `pnpm test:watch` | Vitest, watching                                                 |
-| `pnpm format`     | Prettier over the repo                                           |
-| `pnpm app`        | Unpacked `.app` in `release/mac-arm64/` — fastest packaged build |
-| `pnpm dist`       | Installable `.dmg` in `release/`                                 |
+| Command            | What it does                                                 |
+| ------------------ | ------------------------------------------------------------ |
+| `pnpm dev`         | Plain browser version on `:4324` — fastest loop for UI work  |
+| `pnpm typecheck`   | TypeScript, no emit                                          |
+| `pnpm lint`        | ESLint                                                       |
+| `pnpm test`        | Vitest, once                                                 |
+| `pnpm test:watch`  | Vitest, watching                                             |
+| `pnpm format`      | Prettier over the repo                                       |
+| `pnpm app`         | Unpacked build in `release/` — fastest packaged build        |
+| `pnpm dist`        | Installer in `release/` — `.dmg` on macOS, `.exe` on Windows |
+| `pnpm install:app` | Build, install, and launch it as a real desktop app          |
 
-macOS with Apple Silicon is the only packaging target today. The web build
-(`pnpm dev`) runs anywhere, and everything except the native folder picker works
-there — export falls back to a zip download.
+macOS and Windows are the packaging targets, each built on itself. Linux has no
+packaging target. The web build (`pnpm dev`) runs anywhere, and everything except
+the native folder picker works there — export falls back to a zip download.
 
-> **Quit the app before repackaging.** `electron-builder` deletes
-> `release/mac-arm64/` while it builds. If the app is running from there it dies
-> without a crash report. `pkill -f "AppStore Forge.app"` first.
+> **Quit the app before repackaging.** `electron-builder` deletes the unpacked
+> output directory while it builds, and Windows will not overwrite a running
+> `.exe`. `pnpm install:app` does this for you; by hand it is
+> `pkill -f "AppStore Forge.app"` or `taskkill /IM "AppStore Forge.exe" /F /T`.
+
+Platform-specific code lives in two places only: `electron/main.cjs` (window
+chrome, file writes) and `scripts/install-app.mjs` (where a build gets
+installed). The renderer branches on `window.desktop.platform` — see
+`revealLabel()` in `src/lib/export.ts` — and nowhere else.
+
+`.gitattributes` keeps the working tree LF everywhere. If you cloned before it
+existed and `pnpm format:check` flags every file, your checkout is CRLF — run
+`git add --renormalize .` once.
 
 ## Read this before changing rendering code
 
@@ -50,7 +61,7 @@ what the user sees stops being what they get.
 ## How the code is laid out
 
 ```
-electron/main.cjs        window, native folder picker, file writes, Finder reveal
+electron/main.cjs        window, native folder picker, file writes, reveal in the file manager
 electron/preload.cjs     context-isolated bridge exposed as window.desktop
 src/
   render/scene.ts        the renderer — background, backdrop, device placement

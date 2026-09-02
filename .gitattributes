@@ -1,0 +1,11 @@
+# Keep the working tree LF on every platform. Git on Windows defaults to checking out
+# CRLF, which makes Prettier report every file in the repo as unformatted.
+* text=auto eol=lf
+
+# Assets Git must never rewrite.
+*.png binary
+*.gif binary
+*.icns binary
+*.ico binary
+*.woff binary
+*.woff2 binary

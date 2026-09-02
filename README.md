@@ -2,12 +2,12 @@
 
 <p align="center">
   Turn raw app screenshots into store-ready App Store and Google Play assets.<br>
-  A local Mac app. No account, no upload, no server — the images never leave your machine.
+  A local desktop app for macOs and windows. No account, no upload, no server — the images never leave your machine.
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%20(Apple%20Silicon)-lightgrey.svg">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey.svg">
 </p>
 
 <p align="center">
@@ -40,33 +40,44 @@ There is no download. This is a build-it-yourself tool — you need Node and
 git clone https://github.com/hebertporto/appstore-forge.git
 cd appstore-forge
 pnpm install
-pnpm install:app     # build, install to /Applications, launch
+pnpm install:app     # build, install, launch
 ```
 
-That last command builds the app, drops it in `/Applications`, and opens it.
-From then on it is a normal Mac app — no terminal, no dev server, and it keeps
-working after you close the shell you built it from.
+That last command builds the app for the machine you are on, installs it, and
+opens it — into `/Applications` on macOS, into
+`%LOCALAPPDATA%\Programs\AppStore Forge` with a Start Menu entry on Windows.
+From then on it is a normal desktop app — no terminal, no dev server, and it
+keeps working after you close the shell you built it from.
 
 Just want to look at it first? `pnpm dev` runs it in a browser on `:4324` with
 no build step. Everything works there except the native folder picker — export
 falls back to a zip download.
 
-| Command             | What it does                                                         |
-| ------------------- | -------------------------------------------------------------------- |
-| `pnpm install:app`  | Build, install to `/Applications`, launch                            |
-| `pnpm dist`         | Installable `.dmg` in `release/`, if you want one                    |
-| `pnpm app`          | Unpacked `.app` in `release/mac-arm64/` — faster, for trying changes |
-| `pnpm electron:dev` | App window with hot reload, for development                          |
-| `pnpm dev`          | Plain browser version on `:4324`                                     |
+| Command             | What it does                                                 |
+| ------------------- | ------------------------------------------------------------ |
+| `pnpm install:app`  | Build for this machine, install it, launch                   |
+| `pnpm dist`         | Installer in `release/` — `.dmg` on macOS, `.exe` on Windows |
+| `pnpm app`          | Unpacked build in `release/` — faster, for trying changes    |
+| `pnpm electron:dev` | App window with hot reload, for development                  |
+| `pnpm dev`          | Plain browser version on `:4324`                             |
+
+`pnpm dist:mac` and `pnpm dist:win` name a target explicitly; without a suffix
+every packaging command builds for the host. Cross-building macOS from Windows
+is not possible (the `.app` needs macOS tooling), so build each platform on
+itself.
 
 ### What you should expect
 
-- **macOS on Apple Silicon.** That is the only packaging target today. The web
-  build (`pnpm dev`) runs anywhere.
+- **macOS on Apple Silicon and Windows on x64** are the packaging targets. The
+  install script builds for the architecture you are actually on, so an Intel Mac
+  or an ARM Windows machine gets a native build too. Linux has no packaging
+  target — the web build (`pnpm dev`) runs anywhere.
 - **The build is unsigned**, deliberately — there is no Apple Developer account
-  behind it. Because _you_ built it locally macOS does not quarantine it, so it
-  opens normally. Copy that `.app` to another Mac and Gatekeeper will block it
-  until you right-click → **Open** once. That is expected, not a broken build.
+  or Authenticode certificate behind it. On macOS, because _you_ built it locally
+  it is not quarantined and opens normally; copied to another Mac, Gatekeeper
+  blocks it until you right-click → **Open** once. On Windows, SmartScreen shows
+  a "Windows protected your PC" prompt for the installer — **More info** →
+  **Run anyway**. Both are expected, not a broken build.
 - **No releases, no binaries.** Nothing to download and nothing to trust — the
   source is the distribution.
 
@@ -81,7 +92,7 @@ export run the same code.**
 the two, so what is on screen is exactly what lands on disk.
 
 ```
-electron/main.cjs      window, native folder picker, file writes, Finder reveal
+electron/main.cjs      window, native folder picker, file writes, reveal in the file manager
 electron/preload.cjs   context-isolated bridge exposed as window.desktop
 src/
   render/scene.ts      the renderer — background, backdrop, device placement
@@ -105,9 +116,9 @@ up the second colour.
 ## Export
 
 Export opens a native folder picker, writes the PNGs into
-`<chosen>/store-screenshots-<size-id>/`, and reveals the folder in Finder. The
-same build running in a plain browser has no filesystem, so it falls back to a
-zip download.
+`<chosen>/store-screenshots-<size-id>/`, and opens that folder in Finder or File
+Explorer. The same build running in a plain browser has no filesystem, so it
+falls back to a zip download.
 
 Only the largest device per family is required — both stores downscale for the rest.
 
@@ -159,7 +170,7 @@ pnpm typecheck && pnpm lint && pnpm test
 - Pulling screenshots straight off a booted simulator or emulator
 - Exporting every required size in one pass
 - Persisting a project between launches
-- Windows and Linux builds
+- Linux builds
 - Auto-update (rebuild to update)
 
 ## License

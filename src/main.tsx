@@ -11,7 +11,13 @@ import { App } from './App'
 import { desktop } from './lib/export'
 import { preloadFonts } from './presets/fonts'
 
-if (desktop()) document.body.classList.add('is-desktop')
+// `is-mac` is what the traffic-light clearance hangs off — every other platform keeps its
+// native title bar, so the rail head must not reserve room for controls that aren't there.
+const bridge = desktop()
+if (bridge) {
+  document.body.classList.add('is-desktop')
+  if (bridge.platform === 'darwin') document.body.classList.add('is-mac')
+}
 
 // Canvas measures text against whatever is actually loaded, and the preview must match the
 // export exactly — so every family is fetched before the first paint.

@@ -125,7 +125,9 @@ their automation handles).
 
 ## Verifying a visual change
 
-Drive the packaged app over CDP:
+Drive the packaged app over CDP — the unpacked build, whose path depends on the
+platform (`release/mac-arm64/AppStore Forge.app`,
+`release/win-unpacked/AppStore Forge.exe`):
 
 ```
 boot-device { electronAppPath: "release/mac-arm64/AppStore Forge.app", force: true }
@@ -161,10 +163,11 @@ it fell back.
 
 ```bash
 pnpm typecheck && pnpm lint && pnpm test
-pkill -f "AppStore Forge.app"; sleep 1
 pnpm version patch --no-git-tag-version
-pnpm install:app
+pnpm install:app     # quits the running app itself, then rebuilds and installs
 ```
 
-Then confirm the bundle: `CFBundleShortVersionString` matches, the sidebar
-subtitle shows the new version, and the DMG in `release/` is named for it.
+Then confirm the bundle: the sidebar subtitle shows the new version, and so does
+the platform's own metadata — `CFBundleShortVersionString` in the `.app` on
+macOS, the file properties of `AppStore Forge.exe` on Windows. `pnpm dist` names
+the installer for the version too.

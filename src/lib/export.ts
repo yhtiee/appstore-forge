@@ -14,6 +14,21 @@ export type DesktopBridge = {
 export const desktop = (): DesktopBridge | null =>
   (window as unknown as { desktop?: DesktopBridge }).desktop ?? null
 
+/** What this platform calls the thing that opens when you reveal an exported folder. */
+export function revealLabel() {
+  switch (desktop()?.platform) {
+    case 'darwin':
+      return 'Show in Finder'
+    case 'win32':
+      return 'Show in Explorer'
+    default:
+      return 'Show folder'
+  }
+}
+
+/** Last segment of a written path — the separator differs per platform. */
+export const folderName = (dir: string) => dir.split(/[\\/]/).filter(Boolean).pop() ?? dir
+
 export type ExportResult =
   | { kind: 'saved'; dir: string; count: number }
   | { kind: 'downloaded'; count: number }
@@ -86,8 +101,9 @@ export async function renderAll(
 }
 
 /**
- * In the desktop app this writes real files into a folder the user picks and opens it
- * in Finder. In a plain browser there is no filesystem, so it falls back to a zip download.
+ * In the desktop app this writes real files into a folder the user picks and opens it in the
+ * platform's file manager. In a plain browser there is no filesystem, so it falls back to a
+ * zip download.
  */
 export async function exportAll(
   screens: Screen[],

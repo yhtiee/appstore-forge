@@ -6,12 +6,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 4324",
-    "electron:dev": "concurrently -k -n vite,electron -c cyan,magenta \"vite --port 4324\" \"wait-on tcp:127.0.0.1:4324 && VITE_DEV_SERVER_URL=http://localhost:4324 electron .\"",
+    "electron:dev": "concurrently -k -n vite,electron -c cyan,magenta \"vite --port 4324 --host 127.0.0.1\" \"wait-on tcp:127.0.0.1:4324 && electron . --dev\"",
     "build": "tsc -b && vite build",
-    "app": "pnpm build && electron-builder --mac --arm64 --dir",
-    "dist": "pnpm build && electron-builder --mac --arm64",
+    "app": "pnpm build && electron-builder --dir",
+    "dist": "pnpm build && electron-builder",
+    "dist:mac": "pnpm build && electron-builder --mac --arm64",
+    "dist:win": "pnpm build && electron-builder --win --x64",
     "typecheck": "tsc -b --noEmit",
-    "install:app": "pnpm dist && rm -rf \"/Applications/AppStore Forge.app\" && cp -R \"release/mac-arm64/AppStore Forge.app\" /Applications/ && open -a \"AppStore Forge\"",
+    "install:app": "node scripts/install-app.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -79,6 +81,24 @@
     },
     "dmg": {
       "title": "AppStore Forge ${version}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "AppStore Forge",
+      "artifactName": "${productName}-${version}-${arch}-setup.${ext}"
     },
     "artifactName": "${productName}-${version}-${arch}.${ext}"
   },

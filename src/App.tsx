@@ -7,7 +7,7 @@ import { ReviewStep } from './components/steps/ReviewStep'
 import { ShotsStep } from './components/steps/ShotsStep'
 import { TargetStep } from './components/steps/TargetStep'
 import { TuneStep } from './components/steps/TuneStep'
-import { desktop, exportAll, type ExportResult } from './lib/export'
+import { desktop, exportAll, folderName, revealLabel, type ExportResult } from './lib/export'
 import { useStore } from './store'
 
 export function App() {
@@ -103,11 +103,11 @@ export function App() {
             <div className="toast">
               <span>
                 {result.kind === 'saved'
-                  ? `Saved ${result.count} file${result.count === 1 ? '' : 's'} to ${result.dir.split('/').slice(-1)[0]}`
+                  ? `Saved ${result.count} file${result.count === 1 ? '' : 's'} to ${folderName(result.dir)}`
                   : `Downloaded ${result.count} file${result.count === 1 ? '' : 's'}`}
               </span>
               {result.kind === 'saved' && (
-                <button onClick={() => void desktop()?.revealPath(result.dir)}>Show in Finder</button>
+                <button onClick={() => void desktop()?.revealPath(result.dir)}>{revealLabel()}</button>
               )}
               <button onClick={() => setResult(null)}>Dismiss</button>
             </div>
